@@ -518,3 +518,4 @@ h1, h2 { margin: .3em 0; line-height: 1.25; }
 @media (prefers-reduced-motion: reduce) { .library.is-drop::after, .imp-report { animation: none; } }
 .imp-err { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(226, 27, 60, .18); border-left: 4px solid #ff5470; font-size: .92rem; line-height: 1.5; animation: screenIn .35s var(--spring) both; }
 @media (prefers-reduced-motion: reduce) { .imp-err { animation: none; } }
+.lib-import .lc-prev { display: block; -webkit-line-clamp: unset; overflow: visible; }
