@@ -239,7 +239,7 @@ const Report = (() => {
     <div class="legend"><span><i style="background:var(--good-bg)"></i>ตอบถูก</span><span><i style="background:var(--bad-bg)"></i>ตอบผิด</span><span><i style="background:#ece7dd"></i>ไม่ได้ตอบ / เข้าห้องหลังข้อนั้น</span><span>ชี้ที่ช่องเพื่อดูตัวเลือกที่ตอบและเวลา</span></div>
   </section>
 
-  <footer><span>สร้างจาก ZIUP Live Quiz</span><span>สร้างรายงานเมื่อ ${esc(fmtDate(Date.now()))}</span></footer>
+  <footer><span>สร้างจาก QuizUp</span><span>สร้างรายงานเมื่อ ${esc(fmtDate(Date.now()))}</span></footer>
 </div>
 <textarea id="csvdata" hidden>${esc(csv(s))}</textarea>
 </body></html>`;

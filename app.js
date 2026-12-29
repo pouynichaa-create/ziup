@@ -1,5 +1,5 @@
 'use strict';
-/* CyberQuiz Live — Kahoot-style live quiz.
+/* QuizUp — Kahoot-style live quiz (served at /ziup/; storage keys keep the ziup- prefix so saved sets survive the rename).
    Static site (GitHub Pages ok). Realtime via public MQTT brokers (net.js): the host's browser is the game server,
    players connect to it using the 6-digit PIN. */
 
@@ -100,7 +100,7 @@ const Sound = {
 /* ---------------- SVG art ---------------- */
 const Art = {
   logo: () => `
-  <svg class="logo" viewBox="0 0 520 200" role="img" aria-label="CyberQuiz Live">
+  <svg class="logo" viewBox="0 0 520 200" role="img" aria-label="QuizUp Live">
     <g transform="translate(20 10)">
       <g class="orbit">
         <use href="#s-tri" x="-6" y="70" width="26" height="26" style="color:${COLORS[0]}"/>
@@ -113,7 +113,7 @@ const Art = {
       <path class="shield-check" d="M62 90l18 18 34-38" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
       <rect class="shield-scan" x="28" y="22" width="118" height="6" fill="url(#gSweep)"/>
     </g>
-    <text class="logo-t1" x="205" y="98" fill="url(#gText)">CyberQuiz</text>
+    <text class="logo-t1" x="205" y="98" fill="url(#gText)">QuizUp</text>
     <g class="logo-live" transform="translate(208 120)">
       <rect width="96" height="38" rx="19" fill="#e21b3c"/>
       <circle class="live-dot" cx="22" cy="19" r="7" fill="#fff"/>
@@ -530,7 +530,7 @@ function libraryView() {
           <p class="lc-prev muted">ทำคำถามใน Excel หรือ Google Sheets ตามแบบฟอร์ม แล้วนำเข้าเป็นชุดใหม่ หรือลากไฟล์มาวางที่หน้านี้</p>
           <div class="lc-act">
             <label class="btn btn-sm" for="import">เลือกไฟล์…</label>
-            <a class="btn btn-ghost btn-sm" href="quiz-template.xlsx" download="ZIUP-แบบฟอร์มชุดคำถาม.xlsx">ดาวน์โหลดแบบฟอร์ม Excel</a>
+            <a class="btn btn-ghost btn-sm" href="quiz-template.xlsx" download="QuizUp-แบบฟอร์มชุดคำถาม.xlsx">ดาวน์โหลดแบบฟอร์ม Excel</a>
           </div>
           <input type="file" id="import" accept=".xlsx,.csv,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
         </article>

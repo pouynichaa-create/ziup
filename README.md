@@ -1,4 +1,4 @@
-# CyberQuiz Live 🛡️
+# QuizUp 🛡️
 
 A live, Kahoot-style quiz that runs as a static site (GitHub Pages works). Players scan a QR code from their phones to join the same room, from anywhere online.
 
