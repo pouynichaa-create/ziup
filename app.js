@@ -388,7 +388,7 @@ function homeView(prefillPin = '') {
    ================================================================ */
 let quiz = null; // the set open in the editor (an object inside Library)
 
-function editorView(id) {
+function editorView(id, imported) {
   Host.teardown();
   if (id) Library.open(id);
   quiz = Library.current();
@@ -425,14 +425,24 @@ function editorView(id) {
         <input class="ed-title" id="title" value="${esc(quiz.title)}" maxlength="80" aria-label="ชื่อชุดคำถาม">
         <button class="btn btn-go" id="launch">▶ เปิดห้อง</button>
       </header>
+      ${imported ? importReport(imported) : ''}
       <p class="ed-hint">กดวงกลมทางขวาของตัวเลือกเพื่อกำหนดคำตอบที่ถูก · บันทึกอัตโนมัติในเบราว์เซอร์นี้</p>
       <div class="qlist">${quiz.questions.map(qHtml).join('')}</div>
       <div class="ed-actions">
         <button class="btn" id="add">＋ เพิ่มคำถาม</button>
+        <button class="btn btn-ghost" id="exportCsv" title="เปิดด้วย Excel แก้ไข แล้วนำเข้าใหม่ได้">ส่งออก CSV (Excel)</button>
         <button class="btn btn-ghost" id="export">ส่งออก JSON</button>
       </div>
     </div>`, 'v-editor');
   editorBind();
+}
+
+function importReport({ file, n, warn }) {
+  const shown = warn.slice(0, 8);
+  return `<div class="imp-report card ${warn.length ? 'is-warn' : 'is-ok'}" role="status">
+    <b>${warn.length ? '⚠' : '✓'} นำเข้า ${n} ข้อจาก "${esc(file)}"${warn.length ? ` · ตรวจ ${warn.length} จุดก่อนใช้` : ' เรียบร้อย ตรวจทานแล้วกดเปิดห้องได้เลย'}</b>
+    ${shown.length ? `<ul>${shown.map(w => `<li>${esc(w)}</li>`).join('')}${warn.length > shown.length ? `<li>และอีก ${warn.length - shown.length} จุด</li>` : ''}</ul>` : ''}
+  </div>`;
 }
 
 // Settings that belong to the organiser's browser, not to a set: PM passcode and game server.
@@ -514,13 +524,16 @@ function libraryView() {
       <h2 class="lib-h">สร้างชุดใหม่ <small>เลือกเทมเพลตแล้วแก้ไขต่อได้ ตัวเทมเพลตไม่เปลี่ยน</small></h2>
       <div class="lib-grid" id="tpls">
         ${window.QUIZ_TEMPLATES.map(tpl).join('')}
-        <label class="lib-card card tpl lib-import">
-          <div class="lc-top"><span class="lc-n">JSON</span></div>
+        <article class="lib-card card tpl lib-import" id="importCard">
+          <div class="lc-top"><span class="lc-n">Excel · CSV · JSON</span><small class="muted">นำเข้า</small></div>
           <h3>นำเข้าจากไฟล์</h3>
-          <p class="lc-prev muted">ไฟล์ที่ส่งออกจากปุ่ม "ส่งออก JSON" ในหน้าแก้ไข จะเพิ่มเป็นชุดใหม่</p>
-          <div class="lc-act"><span class="btn btn-sm">เลือกไฟล์…</span></div>
-          <input type="file" id="import" accept=".json,application/json" hidden>
-        </label>
+          <p class="lc-prev muted">ทำคำถามใน Excel หรือ Google Sheets ตามแบบฟอร์ม แล้วนำเข้าเป็นชุดใหม่ หรือลากไฟล์มาวางที่หน้านี้</p>
+          <div class="lc-act">
+            <label class="btn btn-sm" for="import">เลือกไฟล์…</label>
+            <a class="btn btn-ghost btn-sm" href="quiz-template.xlsx" download="ZIUP-แบบฟอร์มชุดคำถาม.xlsx">ดาวน์โหลดแบบฟอร์ม Excel</a>
+          </div>
+          <input type="file" id="import" accept=".xlsx,.csv,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        </article>
       </div>
     </div>`, 'v-editor v-library');
   settingsBind();
@@ -544,11 +557,31 @@ function libraryView() {
     toast(t.blank ? 'สร้างชุดใหม่แล้ว เริ่มพิมพ์คำถามได้เลย' : `สร้างชุด "${t.title}" แล้ว แก้ไขได้ตามต้องการ`);
     editorView(x.id);
   });
-  $('#import').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { const x = Library.add(normalizeQuiz(JSON.parse(await f.text()))); toast('นำเข้าเป็นชุดใหม่แล้ว'); editorView(x.id); }
-    catch (err) { toast('นำเข้าไม่สำเร็จ: ' + err.message); }
-  };
+  $('#import').onchange = e => { importFile(e.target.files[0]); e.target.value = ''; };
+  const page = $('.library');
+  page.ondragover = e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); page.classList.add('is-drop'); } };
+  page.ondragleave = e => { if (!page.contains(e.relatedTarget)) page.classList.remove('is-drop'); };
+  page.ondrop = e => { e.preventDefault(); page.classList.remove('is-drop'); importFile(e.dataTransfer.files[0]); };
+}
+
+// A file made outside the platform (Excel / CSV from the template, or an exported JSON) becomes a new set;
+// what had to be guessed or fixed is listed at the top of the editor, by spreadsheet row.
+async function importFile(f) {
+  if (!f) return;
+  try {
+    const r = await Sheet.read(f);
+    const quiz = r.json ? normalizeQuiz(r.json) : normalizeQuiz(r.quiz);
+    const x = Library.add(quiz);
+    editorView(x.id, { file: f.name, n: quiz.questions.length, warn: r.warn });
+  } catch (err) {
+    const card = $('#importCard'); if (!card) return;
+    $('.imp-err', card)?.remove();
+    const msg = document.createElement('p');
+    msg.className = 'imp-err'; msg.setAttribute('role', 'alert');
+    msg.textContent = `นำเข้า "${f.name}" ไม่สำเร็จ: ${err instanceof SyntaxError ? 'ไฟล์ JSON ไม่ถูกต้อง' : err.message}`;
+    $('.lc-act', card).before(msg);
+    card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  }
 }
 
 function launchSet(x) {
@@ -567,12 +600,14 @@ function editorBind() {
     save(); editorView();
     const last = $$('.qcard').pop(); last.scrollIntoView({ behavior: 'smooth' }); $('textarea', last).focus();
   };
-  $('#export').onclick = () => {
+  const download = (body, type, ext) => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(quiz, null, 2)], { type: 'application/json' }));
-    a.download = (quiz.title || 'quiz').replace(/[^\p{L}\p{N}_-]+/gu, '_') + '.json';
+    a.href = URL.createObjectURL(new Blob([body], { type }));
+    a.download = (quiz.title || 'quiz').replace(/[^\p{L}\p{N}_-]+/gu, '_') + ext;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  $('#export').onclick = () => download(JSON.stringify(quiz, null, 2), 'application/json', '.json');
+  $('#exportCsv').onclick = () => download(Sheet.toCsv(quiz), 'text/csv;charset=utf-8', '.csv');
   $('#launch').onclick = () => launchSet(quiz);
 
   const list = $('.qlist');
@@ -671,12 +706,12 @@ const Host = {
     } catch (e) {
       if (this.phase !== 'connecting') return;
       const why = e.message === 'auth'
-        ? 'รหัสโฮสต์ไม่ถูกต้องหรือยังไม่ได้ใส่ — กลับไปหน้าแก้ไขคำถาม แล้วใส่รหัสโฮสต์ที่ช่อง "เซิร์ฟเวอร์เกม"'
-        : `${esc(e.message)} — ตรวจสอบอินเทอร์เน็ต แล้วลองใหม่ หรือสลับไปเซิร์ฟเวอร์สำรองที่หน้าแก้ไขคำถาม`;
+        ? 'ยังไม่ได้ใส่รหัสโฮสต์ หรือรหัสไม่ถูกต้อง — กด "กลับ" แล้วใส่รหัสโฮสต์ในช่อง "เซิร์ฟเวอร์เกม" ที่หน้าชุดคำถาม'
+        : `${esc(e.message)} — ตรวจสอบอินเทอร์เน็ต แล้วลองใหม่ หรือกด "กลับ" แล้วสลับไปเซิร์ฟเวอร์สำรองที่หน้าชุดคำถาม`;
       render(`<div class="center"><h2>เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ</h2><p class="muted">${why}</p>
         <div class="row"><button class="btn" id="retry">ลองใหม่</button><button class="btn btn-ghost" id="back">กลับ</button></div></div>`, 'v-host');
       $('#retry').onclick = () => Host.open(this.quiz);
-      $('#back').onclick = () => libraryView();
+      $('#back').onclick = () => { libraryView(); if (e.message === 'auth') $('#hostPass')?.focus(); };
     }
   },
 

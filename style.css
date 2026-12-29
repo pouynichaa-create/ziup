@@ -502,3 +502,19 @@ h1, h2 { margin: .3em 0; line-height: 1.25; }
 .lc-act .icon-btn { margin-left: 0; }
 .lc-act [data-dup] { margin-left: auto; }
 #netSel { width: auto; min-width: 250px; max-width: 100%; letter-spacing: 0; font-size: 1rem; text-align: left; }
+
+/* ---------- import from a file made outside the platform ---------- */
+.lib-import .lc-act a { text-decoration: none; }
+.library { position: relative; }
+.library.is-drop::after {
+  content: 'วางไฟล์ Excel / CSV / JSON ที่นี่ เพื่อนำเข้าเป็นชุดใหม่'; position: fixed; inset: 12px; z-index: 50;
+  display: grid; place-items: center; padding: 24px; text-align: center; font-size: 1.3rem; font-weight: 800;
+  border: 3px dashed var(--mint); border-radius: 24px; background: rgba(26, 11, 61, .82); color: #fff;
+  animation: screenIn .25s var(--spring) both; pointer-events: none;
+}
+.imp-report { margin: 0 0 14px; padding: 14px 18px; border-left: 4px solid var(--mint); animation: screenIn .4s var(--spring) both; }
+.imp-report.is-warn { border-left-color: #ffb020; background: rgba(255, 176, 32, .12); }
+.imp-report ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: .95rem; }
+@media (prefers-reduced-motion: reduce) { .library.is-drop::after, .imp-report { animation: none; } }
+.imp-err { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(226, 27, 60, .18); border-left: 4px solid #ff5470; font-size: .92rem; line-height: 1.5; animation: screenIn .35s var(--spring) both; }
+@media (prefers-reduced-motion: reduce) { .imp-err { animation: none; } }

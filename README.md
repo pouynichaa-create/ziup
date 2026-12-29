@@ -7,7 +7,8 @@ A live, Kahoot-style quiz that runs as a static site (GitHub Pages works). Playe
 1. Open the website → **Create room / manage questions (host)** (สร้างห้อง / จัดการคำถาม)
 2. The **Question sets** page (ชุดคำถาม) lists your sets. Each card has **▶ Open room** (เปิดห้อง), **Edit**, copy and delete. Sets are saved in this browser.
    - **Create a new set** from a template: Cybersecurity Awareness 2026, Phishing & email, Passwords & MFA, PDPA & personal data, phone & social-media scams, or a blank set. You get your own copy to edit; the template doesn't change.
-   - **Import from file** adds a JSON file (from **Export JSON** on the edit page) as a new set.
+   - **Import from file** adds a set made outside the platform: fill **quiz-template.xlsx** (the **Download Excel form** button on the import card) in Excel or Google Sheets, then choose the .xlsx or .csv file, or drop it on the page. JSON from **Export JSON** works too. Anything the importer had to guess (missing answer, a time not on the list) is listed by spreadsheet row at the top of the editor.
+   - **Export CSV (Excel)** on the edit page writes a set in the same layout as the form, so it can be edited in Excel and imported again. `tools/make_template.py` rebuilds the form; `sheet.js` reads it.
    - The PM passcode and game server settings are on this page too.
 3. The screen shows a **QR code + 6-digit PIN**. Players scan it and enter a nickname.
 4. Click **Start game** (เริ่มเกม). Shortcut: `Space` / `Enter` = next step.
